@@ -341,9 +341,12 @@ button:disabled {
     }
 
     #send {
-        min-width: 65px;
-        padding: 0 12px;
-        font-size: 12px;
+        min-width: 90px;
+        width: 90px;
+        padding: 0 15px;
+        font-size: 13px;
+        white-space: nowrap;
+        flex-shrink: 0;
     }
 
     #extraActions {
@@ -362,7 +365,15 @@ button:disabled {
 @media(max-width:360px) {
     #form { gap: 5px; }
     #message { padding: 11px 9px; }
-    #send { min-width: 57px; padding: 0 8px; }
+
+    #send {
+        min-width: 82px;
+        width: 82px;
+        padding: 0 10px;
+        font-size: 12px;
+        flex-shrink: 0;
+    }
+
     #micBtn { min-width: 39px; }
 }
 </style>
