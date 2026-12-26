@@ -1,7 +1,8 @@
 
 <!DOCTYPE html>
 <html lang="en">
-<head><meta name="google-site-verification" content="mNqJoxXSlIpBt6BZUbdL7Q6uYCMLNyf9M03Nzn6f_1Y" />
+<head>
+<meta name="google-site-verification" content="mNqJoxXSlIpBt6BZUbdL7Q6uYCMLNyf9M03Nzn6f_1Y" />
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ULTIMATE HIM TECHNOLOGY OF AI</title>
@@ -26,6 +27,8 @@ header {
     font-weight: bold;
     background: linear-gradient(90deg,#7209b7,#4361ee,#f72585);
     box-shadow: 0 4px 25px #7209b7;
+    position: relative;
+    z-index: 2;
 }
 
 header span {
@@ -35,8 +38,108 @@ header span {
     letter-spacing: 3px;
 }
 
+#menuBtn {
+    display: none;
+    position: absolute;
+    left: 12px;
+    top: 18px;
+    padding: 9px 12px;
+    border-radius: 12px;
+}
+
+#layout {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+}
+
+/* SIDEBAR */
+
+#sidebar {
+    width: 265px;
+    min-width: 265px;
+    background: #160b35;
+    border-right: 1px solid #8b5cf6;
+    display: flex;
+    flex-direction: column;
+    padding: 14px;
+}
+
+.sidebar-title {
+    color: #00f5d4;
+    font-size: 17px;
+    font-weight: bold;
+    padding: 10px 5px 18px;
+}
+
+#newChat {
+    padding: 13px;
+    border-radius: 14px;
+    margin-bottom: 18px;
+}
+
+.history-heading {
+    color: #d0bfff;
+    font-size: 12px;
+    font-weight: bold;
+    margin: 8px 5px 12px;
+}
+
+#historyList {
+    overflow-y: auto;
+    flex: 1;
+}
+
+.history-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 11px;
+    border-radius: 10px;
+    margin-bottom: 5px;
+    cursor: pointer;
+    color: white;
+    background: transparent;
+    font-size: 13px;
+}
+
+.history-item:hover,
+.history-item.active {
+    background: #312e81;
+}
+
+.history-title {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.delete-chat {
+    padding: 5px 8px;
+    background: #4c164f;
+    border-radius: 8px;
+}
+
+.sidebar-footer {
+    color: #a78bfa;
+    font-size: 11px;
+    padding: 12px 5px;
+}
+
+/* MAIN CHAT */
+
+#main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
 #chat {
     flex: 1;
+    min-height: 0;
     overflow-y: auto;
     padding: 20px;
 }
@@ -62,6 +165,7 @@ header span {
     max-width: 85%;
     line-height: 1.5;
     white-space: pre-wrap;
+    overflow-wrap: anywhere;
     box-shadow: 0 4px 18px #0005;
 }
 
@@ -77,15 +181,32 @@ header span {
     border: 1px solid #38bdf8;
 }
 
-#form {
+.message-tools {
     display: flex;
-    gap: 10px;
-    padding: 15px;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.message-tools button {
+    padding: 7px 11px;
+    border-radius: 12px;
+    font-size: 11px;
+}
+
+/* INPUT AREA */
+
+#bottom {
     background: #160b35;
     border-top: 1px solid #8b5cf6;
 }
 
-input {
+#form {
+    display: flex;
+    gap: 10px;
+    padding: 15px;
+}
+
+#message {
     flex: 1;
     min-width: 0;
     padding: 15px;
@@ -97,7 +218,7 @@ input {
     font-size: 15px;
 }
 
-input:focus { border-color: #00f5d4; }
+#message:focus { border-color: #00f5d4; }
 
 button {
     padding: 0 22px;
@@ -110,73 +231,766 @@ button {
 }
 
 button:active { transform: scale(.95); }
+
+button:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+#send { min-width: 90px; }
+
+#extraActions {
+    display: flex;
+    justify-content: center;
+    gap: 9px;
+    flex-wrap: wrap;
+    padding: 0 12px 10px;
+}
+
+#extraActions button {
+    padding: 9px 13px;
+    font-size: 12px;
+    border: 1px solid #8b5cf6;
+    border-radius: 20px;
+    background: #25104a;
+}
+
+#status {
+    text-align: center;
+    font-size: 11px;
+    color: #d0bfff;
+    padding: 0 10px 9px;
+}
+
+#overlay {
+    display: none;
+}
+
+/* MOBILE */
+
+@media(max-width:700px) {
+
+    #sidebar {
+        position: fixed;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        width: 270px;
+        transform: translateX(-100%);
+        transition: transform .25s ease;
+        z-index: 10;
+    }
+
+    #sidebar.open {
+        transform: translateX(0);
+    }
+
+    #overlay.show {
+        display: block;
+        position: fixed;
+        inset: 0;
+        background: #0009;
+        z-index: 5;
+    }
+
+    #menuBtn {
+        display: block;
+    }
+
+    header {
+        font-size: 16px;
+        padding: 22px 8px;
+        padding-left: 48px;
+    }
+
+    header span {
+        font-size: 10px;
+    }
+
+    #chat {
+        padding: 13px;
+    }
+
+    #welcome h1 {
+        font-size: 25px;
+    }
+
+    .message {
+        max-width: 94%;
+    }
+
+    #form {
+        gap: 6px;
+        padding: 10px;
+    }
+
+    #message {
+        padding: 13px;
+        font-size: 15px;
+    }
+
+    #send {
+        min-width: 65px;
+        padding: 0 12px;
+        font-size: 12px;
+    }
+
+    #extraActions {
+        gap: 6px;
+    }
+
+    #extraActions button {
+        padding: 8px 10px;
+        font-size: 11px;
+    }
+}
 </style>
 </head>
 
 <body>
 
 <header>
+<button type="button" id="menuBtn">☰</button>
 ULTIMATE HIM TECHNOLOGY OF AI
 <span>YOUR OWN AI ASSISTANT</span>
 </header>
 
-<main id="chat">
-    <div id="welcome">
-        <h1>WELCOME TO THE FUTURE</h1>
-        <p>✨ Your intelligent AI assistant is ready!</p>
-        <p>Ask anything and start chatting.</p>
-    </div>
-</main>
+<div id="layout">
 
-<form id="form">
-    <input id="message" placeholder="✨ Type your message..." autocomplete="off">
-    <button type="submit">SEND ➤</button>
-</form>
+    <aside id="sidebar">
+
+        <div class="sidebar-title">
+            ✨ ULTIMATE HIM AI
+        </div>
+
+        <button type="button" id="newChat">
+            ＋ New Chat
+        </button>
+
+        <div class="history-heading">
+            CHAT HISTORY
+        </div>
+
+        <div id="historyList"></div>
+
+        <div class="sidebar-footer">
+            Your Personal AI Assistant
+        </div>
+
+    </aside>
+
+    <div id="overlay"></div>
+
+    <main id="main">
+
+        <section id="chat">
+
+            <div id="welcome">
+                <h1>WELCOME TO THE FUTURE</h1>
+                <p>✨ Your intelligent AI assistant is ready!</p>
+                <p>Ask anything and start chatting.</p>
+            </div>
+
+        </section>
+
+        <div id="bottom">
+
+            <form id="form">
+
+                <input
+                    id="message"
+                    placeholder="✨ Type your message..."
+                    autocomplete="off"
+                >
+
+                <button
+                    type="button"
+                    id="micBtn"
+                    title="Voice input"
+                >🎤</button>
+
+                <button type="submit" id="send">
+                    SEND ➤
+                </button>
+
+            </form>
+
+            <div id="extraActions">
+
+                <button type="button" id="newChatBottom">
+                    ＋ New Chat
+                </button>
+
+                <button type="button" id="clearBtn">
+                    🗑 Clear Chat
+                </button>
+
+                <button type="button" id="speakBtn">
+                    🔊 Voice Assistant
+                </button>
+
+                <button type="button" id="imageBtn">
+                    🖼 Image Generator
+                </button>
+
+            </div>
+
+            <div id="status">✨ AI Assistant Ready</div>
+
+        </div>
+
+    </main>
+
+</div>
 
 <script>
 const chat = document.getElementById("chat");
 const form = document.getElementById("form");
 const input = document.getElementById("message");
-const welcome = document.getElementById("welcome");
+const send = document.getElementById("send");
+const historyList = document.getElementById("historyList");
+const statusText = document.getElementById("status");
 
-function addMessage(text,type) {
-    const div = document.createElement("div");
-    div.className = "message " + type;
-    div.textContent = text;
-    chat.appendChild(div);
-    chat.scrollTop = chat.scrollHeight;
+const sidebar = document.getElementById("sidebar");
+const overlay = document.getElementById("overlay");
+
+let isLoading = false;
+let lastAIReply = "";
+let sessionId = getSessionId();
+
+/* CREATE UNIQUE IDs */
+
+function makeId(prefix) {
+    return prefix + "_" + Date.now() + "_" +
+        Math.random().toString(36).slice(2, 12);
 }
 
-form.addEventListener("submit", async (event) => {
-    event.preventDefault();
+/* OWNER ID */
 
-    const message = input.value.trim();
-    if (!message) return;
+function getOwnerId() {
+    try {
+        let id = localStorage.getItem("ultimate_him_owner");
 
-    welcome.style.display = "none";
-    addMessage(message,"user");
-    input.value = "";
+        if (!id) {
+            id = makeId("owner");
+            localStorage.setItem("ultimate_him_owner", id);
+        }
 
-    const loading = document.createElement("div");
-    loading.className = "message ai";
-    loading.textContent = "✨ Thinking...";
-    chat.appendChild(loading);
+        return id;
+    } catch (error) {
+        return makeId("owner");
+    }
+}
+
+const ownerId = getOwnerId();
+
+/* SESSION ID */
+
+function getSessionId() {
+    try {
+        let id = localStorage.getItem("ultimate_him_session");
+
+        if (!id) {
+            id = makeId("chat");
+            localStorage.setItem("ultimate_him_session", id);
+        }
+
+        return id;
+    } catch (error) {
+        return makeId("chat");
+    }
+}
+
+function saveSessionId() {
+    try {
+        localStorage.setItem("ultimate_him_session", sessionId);
+    } catch (error) {}
+}
+
+/* WELCOME SCREEN */
+
+function showWelcome() {
+    chat.innerHTML = "";
+
+    const welcome = document.createElement("div");
+    welcome.id = "welcome";
+
+    const heading = document.createElement("h1");
+    heading.textContent = "WELCOME TO THE FUTURE";
+
+    const p1 = document.createElement("p");
+    p1.textContent = "✨ Your intelligent AI assistant is ready!";
+
+    const p2 = document.createElement("p");
+    p2.textContent = "Ask anything and start chatting.";
+
+    welcome.append(heading, p1, p2);
+    chat.appendChild(welcome);
+}
+
+/* ADD MESSAGE */
+
+function addMessage(text, type) {
+
+    chat.querySelector("#welcome")?.remove();
+
+    const div = document.createElement("div");
+    div.className = "message " + type;
+
+    const content = document.createElement("div");
+    content.textContent = text;
+
+    div.appendChild(content);
+
+    if (type === "ai") {
+
+        const tools = document.createElement("div");
+        tools.className = "message-tools";
+
+        const copyBtn = document.createElement("button");
+        copyBtn.type = "button";
+        copyBtn.textContent = "Copy";
+
+        copyBtn.onclick = async () => {
+            try {
+                await navigator.clipboard.writeText(content.textContent);
+                statusText.textContent = "Copied successfully!";
+            } catch (error) {
+                statusText.textContent = "Copy unavailable in this browser.";
+            }
+        };
+
+        const voiceBtn = document.createElement("button");
+        voiceBtn.type = "button";
+        voiceBtn.textContent = "🔊 Listen";
+
+        voiceBtn.onclick = () => speakText(content.textContent);
+
+        tools.append(copyBtn, voiceBtn);
+        div.appendChild(tools);
+    }
+
+    chat.appendChild(div);
+    chat.scrollTop = chat.scrollHeight;
+
+    return content;
+}
+
+/* LOAD HISTORY LIST */
+
+async function loadHistoryList() {
+
+    historyList.innerHTML = "";
 
     try {
-        const response = await fetch("/chat", {
+
+        const response = await fetch(
+            "/history/list?owner_id=" + encodeURIComponent(ownerId)
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.error || "History unavailable");
+        }
+
+        const chats = data.chats || [];
+
+        if (chats.length === 0) {
+            const empty = document.createElement("div");
+            empty.style.color = "#d0bfff";
+            empty.style.fontSize = "12px";
+            empty.style.padding = "10px";
+            empty.textContent = "No previous chats yet.";
+            historyList.appendChild(empty);
+            return;
+        }
+
+        chats.forEach(item => {
+
+            const row = document.createElement("div");
+            row.className = "history-item";
+
+            if (item.session_id === sessionId) {
+                row.classList.add("active");
+            }
+
+            const title = document.createElement("span");
+            title.className = "history-title";
+            title.textContent = item.title || "New Chat";
+
+            const deleteBtn = document.createElement("button");
+            deleteBtn.type = "button";
+            deleteBtn.className = "delete-chat";
+            deleteBtn.textContent = "×";
+            deleteBtn.title = "Delete conversation";
+
+            title.onclick = () => {
+                loadChat(item.session_id);
+                closeSidebar();
+            };
+
+            row.onclick = () => {
+                loadChat(item.session_id);
+                closeSidebar();
+            };
+
+            deleteBtn.onclick = async (event) => {
+                event.stopPropagation();
+                await deleteChat(item.session_id);
+            };
+
+            row.append(title, deleteBtn);
+            historyList.appendChild(row);
+        });
+
+    } catch (error) {
+
+        console.error("History error:", error);
+
+        const errorText = document.createElement("div");
+        errorText.style.color = "#ff9bba";
+        errorText.style.padding = "10px";
+        errorText.style.fontSize = "12px";
+        errorText.textContent = "History could not be loaded.";
+
+        historyList.appendChild(errorText);
+    }
+}
+
+/* LOAD PREVIOUS CHAT */
+
+async function loadChat(id) {
+
+    if (isLoading) return;
+
+    sessionId = id;
+    saveSessionId();
+
+    lastAIReply = "";
+    showWelcome();
+
+    statusText.textContent = "Loading conversation...";
+
+    try {
+
+        const params = new URLSearchParams({
+            owner_id: ownerId,
+            session_id: sessionId
+        });
+
+        const response = await fetch("/history?" + params.toString());
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.error || "Could not load chat");
+        }
+
+        if (data.messages && data.messages.length > 0) {
+
+            chat.innerHTML = "";
+
+            data.messages.forEach(item => {
+
+                if (item.role === "user") {
+                    addMessage(item.content, "user");
+                } else if (item.role === "assistant") {
+                    addMessage(item.content, "ai");
+                    lastAIReply = item.content;
+                }
+
+            });
+        }
+
+        statusText.textContent = "✨ AI Assistant Ready";
+
+        await loadHistoryList();
+
+    } catch (error) {
+
+        console.error(error);
+        statusText.textContent = "Could not load chat history.";
+
+    }
+}
+
+/* NEW CHAT */
+
+function newChat() {
+
+    if (isLoading) return;
+
+    sessionId = makeId("chat");
+    saveSessionId();
+
+    lastAIReply = "";
+
+    showWelcome();
+    loadHistoryList();
+
+    input.value = "";
+
+    statusText.textContent = "✨ New conversation started.";
+
+    closeSidebar();
+}
+
+document.getElementById("newChat").onclick = newChat;
+document.getElementById("newChatBottom").onclick = newChat;
+
+/* DELETE CHAT */
+
+async function deleteChat(id) {
+
+    if (isLoading) return;
+
+    if (!confirm("Are you sure you want to delete this chat?")) {
+        return;
+    }
+
+    try {
+
+        const response = await fetch("/history/clear", {
             method: "POST",
-            headers: {"Content-Type":"application/json"},
-            body: JSON.stringify({message})
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                owner_id: ownerId,
+                session_id: id
+            })
         });
 
         const data = await response.json();
-        loading.textContent = data.reply || data.error || "No response.";
-    } catch(error) {
-        loading.textContent = "Connection error. Try again.";
+
+        if (!response.ok) {
+            throw new Error(data.error || "Delete failed");
+        }
+
+        if (id === sessionId) {
+            sessionId = makeId("chat");
+            saveSessionId();
+            lastAIReply = "";
+            showWelcome();
+        }
+
+        await loadHistoryList();
+
+        statusText.textContent = "Chat deleted successfully.";
+
+    } catch (error) {
+
+        console.error(error);
+        statusText.textContent = "Could not delete chat.";
+
+    }
+}
+
+/* CLEAR CURRENT CHAT */
+
+document.getElementById("clearBtn").onclick = async () => {
+    await deleteChat(sessionId);
+};
+
+/* SEND MESSAGE */
+
+form.addEventListener("submit", async (event) => {
+
+    event.preventDefault();
+
+    const message = input.value.trim();
+
+    if (!message || isLoading) return;
+
+    isLoading = true;
+    send.disabled = true;
+    input.disabled = true;
+
+    addMessage(message, "user");
+
+    input.value = "";
+
+    const loading = addMessage("✨ Thinking...", "ai");
+
+    statusText.textContent = "AI is thinking...";
+
+    try {
+
+        const response = await fetch("/chat", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                message: message,
+                owner_id: ownerId,
+                session_id: sessionId
+            })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.error || "Server error");
+        }
+
+        loading.textContent = data.reply || "No response received.";
+
+        lastAIReply = loading.textContent;
+
+        statusText.textContent = "✨ AI Assistant Ready";
+
+        await loadHistoryList();
+
+    } catch (error) {
+
+        console.error(error);
+
+        loading.textContent =
+            "AI connection failed: " + error.message;
+
+        statusText.textContent = "AI connection error.";
+
+    } finally {
+
+        isLoading = false;
+        send.disabled = false;
+        input.disabled = false;
+        input.focus();
+
+    }
+});
+
+/* VOICE INPUT */
+
+const SpeechRecognition =
+    window.SpeechRecognition || window.webkitSpeechRecognition;
+
+let recognition = null;
+let listening = false;
+
+if (SpeechRecognition) {
+
+    recognition = new SpeechRecognition();
+
+    recognition.lang = "hi-IN";
+    recognition.continuous = false;
+    recognition.interimResults = false;
+
+    recognition.onstart = () => {
+        listening = true;
+        statusText.textContent = "🎤 Listening...";
+        document.getElementById("micBtn").textContent = "🔴";
+    };
+
+    recognition.onresult = (event) => {
+
+        const transcript = event.results[0][0].transcript;
+
+        input.value = transcript;
+
+        statusText.textContent =
+            "Voice captured. Press SEND to continue.";
+    };
+
+    recognition.onerror = () => {
+        statusText.textContent = "Voice recognition error.";
+    };
+
+    recognition.onend = () => {
+        listening = false;
+        document.getElementById("micBtn").textContent = "🎤";
+    };
+
+} else {
+
+    document.getElementById("micBtn").disabled = true;
+    document.getElementById("micBtn").title =
+        "Voice input is not supported by this browser.";
+}
+
+document.getElementById("micBtn").onclick = () => {
+
+    if (!recognition) {
+        alert("Voice input is not supported in this browser.");
+        return;
     }
 
-    chat.scrollTop = chat.scrollHeight;
-});
+    if (listening) {
+        recognition.stop();
+    } else {
+        try {
+            recognition.start();
+        } catch (error) {
+            statusText.textContent = "Microphone is already active.";
+        }
+    }
+};
+
+/* VOICE OUTPUT */
+
+function speakText(text) {
+
+    if (!("speechSynthesis" in window)) {
+        alert("Voice output is not supported in this browser.");
+        return;
+    }
+
+    window.speechSynthesis.cancel();
+
+    const speech = new SpeechSynthesisUtterance(text);
+
+    speech.lang = /[\u0900-\u097F]/.test(text)
+        ? "hi-IN"
+        : "en-US";
+
+    speech.rate = 1;
+    speech.pitch = 1;
+
+    window.speechSynthesis.speak(speech);
+}
+
+document.getElementById("speakBtn").onclick = () => {
+
+    if (!lastAIReply) {
+        statusText.textContent = "No AI reply available to read.";
+        return;
+    }
+
+    speakText(lastAIReply);
+};
+
+/* IMAGE GENERATOR */
+
+document.getElementById("imageBtn").onclick = () => {
+
+    alert(
+        "Image Generator is not connected yet. " +
+        "An image-generation API is required."
+    );
+
+};
+
+/* MOBILE SIDEBAR */
+
+function closeSidebar() {
+    sidebar.classList.remove("open");
+    overlay.classList.remove("show");
+}
+
+document.getElementById("menuBtn").onclick = () => {
+    sidebar.classList.add("open");
+    overlay.classList.add("show");
+};
+
+overlay.onclick = closeSidebar;
+
+/* START WEBSITE */
+
+showWelcome();
+loadHistoryList();
+loadChat(sessionId);
+
 </script>
 
 </body>
