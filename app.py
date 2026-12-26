@@ -46,13 +46,13 @@ def chat():
 
     try:
         response = client.chat.completions.create(
-            model="llama-3.3-70b-versatile",
+            model="openai/gpt-oss-120b",
             messages=[
                 {
                     "role": "system",
                     "content": (
                         "You are ULTIMATE HIM TECHNOLOGY OF AI, "
-                        "a helpful, friendly and intelligent AI assistant. "
+                        "a helpful and intelligent AI assistant. "
                         "Give clear and useful answers. "
                         "Reply in the same language as the user."
                     )
@@ -68,13 +68,10 @@ def chat():
 
         reply = response.choices[0].message.content
 
-        return jsonify({
-            "reply": reply
-        })
+        return jsonify({"reply": reply})
 
     except Exception:
         app.logger.exception("Groq API error")
-
         return jsonify({
             "error": "AI service is temporarily unavailable. Please try again."
         }), 503
