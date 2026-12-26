@@ -4,18 +4,15 @@ import logging
 
 from flask import Flask, request, jsonify
 from flask_cors import CORS
-from openai import OpenAI
+from groq import Groq
 
 app = Flask(__name__)
 CORS(app)
 
 logging.basicConfig(level=logging.INFO)
 
-app.config["MAX_CONTENT_LENGTH"] = 1 * 1024 * 1024
-
-api_key = os.environ.get("OPENAI_API_KEY")
-
-client = OpenAI(api_key=api_key) if api_key else None
+api_key = os.environ.get("GROQ_API_KEY")
+client = Groq(api_key=api_key) if api_key else None
 
 
 @app.route("/", methods=["GET"])
@@ -50,26 +47,32 @@ def chat():
         }), 400
 
     try:
-        response = client.responses.create(
-            model="gpt-4.1-mini",
-            instructions=(
-                "You are ULTIMATE HIM TECHNOLOGY OF AI, "
-                "a helpful and intelligent AI assistant. "
-                "Answer clearly and accurately. "
-                "Reply in the language used by the user."
-            ),
-            input=message
+        response = client.chat.completions.create(
+            model="llama-3.3-70b-versatile",
+            messages=[
+                {
+                    "role": "system",
+                    "content": (
+                        "You are ULTIMATE HIM TECHNOLOGY OF AI, "
+                        "a helpful AI assistant. "
+                        "Reply in the user's language."
+                    )
+                },
+                {
+                    "role": "user",
+                    "content": message
+                }
+            ]
         )
 
         return jsonify({
-            "reply": response.output_text
+            "reply": response.choices[0].message.content
         })
 
-    except Exception as error:
-        app.logger.exception("AI request failed")
-
+    except Exception:
+        app.logger.exception("Groq API request failed")
         return jsonify({
-            "error": "AI service unavailable. Please try again later."
+            "error": "AI service unavailable. Please try again."
         }), 503
 
 
