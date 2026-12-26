@@ -198,10 +198,12 @@ header span {
 #bottom {
     background: #160b35;
     border-top: 1px solid #8b5cf6;
+    padding-bottom: 5px;
 }
 
 #form {
     display: flex;
+    align-items: center;
     gap: 10px;
     padding: 15px;
 }
@@ -220,6 +222,8 @@ header span {
 
 #message:focus { border-color: #00f5d4; }
 
+#message::placeholder { color: #c4b5fd; }
+
 button {
     padding: 0 22px;
     border: none;
@@ -237,18 +241,35 @@ button:disabled {
     cursor: not-allowed;
 }
 
+#micBtn {
+    min-width: 48px;
+    height: 48px;
+    padding: 0;
+    font-size: 19px;
+    border: 1px solid #8b5cf6;
+    background: #25104a;
+}
+
+#micBtn.listening {
+    background: #b91c1c;
+    border-color: #fca5a5;
+}
+
 #send { min-width: 90px; }
+
+/* SECONDARY BUTTONS */
 
 #extraActions {
     display: flex;
     justify-content: center;
-    gap: 9px;
-    flex-wrap: wrap;
-    padding: 0 12px 10px;
+    align-items: center;
+    gap: 12px;
+    padding: 0 15px 10px;
 }
 
 #extraActions button {
-    padding: 9px 13px;
+    min-width: 135px;
+    padding: 10px 16px;
     font-size: 12px;
     border: 1px solid #8b5cf6;
     border-radius: 20px;
@@ -262,9 +283,7 @@ button:disabled {
     padding: 0 10px 9px;
 }
 
-#overlay {
-    display: none;
-}
+#overlay { display: none; }
 
 /* MOBILE */
 
@@ -281,9 +300,7 @@ button:disabled {
         z-index: 10;
     }
 
-    #sidebar.open {
-        transform: translateX(0);
-    }
+    #sidebar.open { transform: translateX(0); }
 
     #overlay.show {
         display: block;
@@ -293,40 +310,34 @@ button:disabled {
         z-index: 5;
     }
 
-    #menuBtn {
-        display: block;
-    }
+    #menuBtn { display: block; }
 
     header {
         font-size: 16px;
-        padding: 22px 8px;
-        padding-left: 48px;
+        padding: 22px 8px 22px 48px;
     }
 
-    header span {
-        font-size: 10px;
-    }
+    header span { font-size: 10px; }
 
-    #chat {
-        padding: 13px;
-    }
+    #chat { padding: 13px; }
 
-    #welcome h1 {
-        font-size: 25px;
-    }
+    #welcome h1 { font-size: 25px; }
 
-    .message {
-        max-width: 94%;
-    }
+    .message { max-width: 94%; }
 
     #form {
-        gap: 6px;
+        gap: 7px;
         padding: 10px;
     }
 
     #message {
         padding: 13px;
-        font-size: 15px;
+        font-size: 14px;
+    }
+
+    #micBtn {
+        min-width: 43px;
+        height: 43px;
     }
 
     #send {
@@ -336,13 +347,23 @@ button:disabled {
     }
 
     #extraActions {
-        gap: 6px;
+        gap: 9px;
+        padding: 2px 10px 10px;
     }
 
     #extraActions button {
-        padding: 8px 10px;
+        flex: 1;
+        min-width: 0;
+        padding: 10px 7px;
         font-size: 11px;
     }
+}
+
+@media(max-width:360px) {
+    #form { gap: 5px; }
+    #message { padding: 11px 9px; }
+    #send { min-width: 57px; padding: 0 8px; }
+    #micBtn { min-width: 39px; }
 }
 </style>
 </head>
@@ -399,6 +420,7 @@ ULTIMATE HIM TECHNOLOGY OF AI
 
                 <input
                     id="message"
+                    type="text"
                     placeholder="✨ Type your message..."
                     autocomplete="off"
                 >
@@ -407,6 +429,7 @@ ULTIMATE HIM TECHNOLOGY OF AI
                     type="button"
                     id="micBtn"
                     title="Voice input"
+                    aria-label="Start voice input"
                 >🎤</button>
 
                 <button type="submit" id="send">
@@ -417,20 +440,12 @@ ULTIMATE HIM TECHNOLOGY OF AI
 
             <div id="extraActions">
 
-                <button type="button" id="newChatBottom">
-                    ＋ New Chat
-                </button>
-
                 <button type="button" id="clearBtn">
                     🗑 Clear Chat
                 </button>
 
                 <button type="button" id="speakBtn">
                     🔊 Voice Assistant
-                </button>
-
-                <button type="button" id="imageBtn">
-                    🖼 Image Generator
                 </button>
 
             </div>
@@ -448,6 +463,7 @@ const chat = document.getElementById("chat");
 const form = document.getElementById("form");
 const input = document.getElementById("message");
 const send = document.getElementById("send");
+const micBtn = document.getElementById("micBtn");
 const historyList = document.getElementById("historyList");
 const statusText = document.getElementById("status");
 
@@ -625,11 +641,6 @@ async function loadHistoryList() {
             deleteBtn.textContent = "×";
             deleteBtn.title = "Delete conversation";
 
-            title.onclick = () => {
-                loadChat(item.session_id);
-                closeSidebar();
-            };
-
             row.onclick = () => {
                 loadChat(item.session_id);
                 closeSidebar();
@@ -720,6 +731,8 @@ function newChat() {
 
     if (isLoading) return;
 
+    stopListening();
+
     sessionId = makeId("chat");
     saveSessionId();
 
@@ -736,7 +749,6 @@ function newChat() {
 }
 
 document.getElementById("newChat").onclick = newChat;
-document.getElementById("newChatBottom").onclick = newChat;
 
 /* DELETE CHAT */
 
@@ -768,6 +780,7 @@ async function deleteChat(id) {
         }
 
         if (id === sessionId) {
+            stopListening();
             sessionId = makeId("chat");
             saveSessionId();
             lastAIReply = "";
@@ -801,6 +814,8 @@ form.addEventListener("submit", async (event) => {
     const message = input.value.trim();
 
     if (!message || isLoading) return;
+
+    stopListening();
 
     isLoading = true;
     send.disabled = true;
@@ -861,13 +876,46 @@ form.addEventListener("submit", async (event) => {
     }
 });
 
-/* VOICE INPUT */
+/* VOICE INPUT - IMPROVED MIC HANDLING */
 
 const SpeechRecognition =
     window.SpeechRecognition || window.webkitSpeechRecognition;
 
 let recognition = null;
-let listening = false;
+let micState = "idle";
+let micStarting = false;
+
+function updateMicButton() {
+
+    if (micState === "listening" || micStarting) {
+        micBtn.textContent = "🔴";
+        micBtn.classList.add("listening");
+        micBtn.title = "Stop voice input";
+        micBtn.setAttribute("aria-label", "Stop voice input");
+    } else {
+        micBtn.textContent = "🎤";
+        micBtn.classList.remove("listening");
+        micBtn.title = "Start voice input";
+        micBtn.setAttribute("aria-label", "Start voice input");
+    }
+}
+
+function stopListening() {
+
+    if (!recognition) return;
+
+    if (micState === "listening" || micStarting) {
+        try {
+            recognition.stop();
+        } catch (error) {
+            console.log("Mic stop:", error);
+        }
+    }
+
+    micStarting = false;
+    micState = "idle";
+    updateMicButton();
+}
 
 if (SpeechRecognition) {
 
@@ -876,53 +924,122 @@ if (SpeechRecognition) {
     recognition.lang = "hi-IN";
     recognition.continuous = false;
     recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
 
     recognition.onstart = () => {
-        listening = true;
-        statusText.textContent = "🎤 Listening...";
-        document.getElementById("micBtn").textContent = "🔴";
+
+        micStarting = false;
+        micState = "listening";
+
+        updateMicButton();
+
+        statusText.textContent = "🎤 Listening... Speak now.";
     };
 
     recognition.onresult = (event) => {
 
+        if (!event.results || !event.results.length) return;
+
         const transcript = event.results[0][0].transcript;
 
-        input.value = transcript;
+        if (transcript) {
 
-        statusText.textContent =
-            "Voice captured. Press SEND to continue.";
+            input.value = input.value
+                ? input.value + " " + transcript
+                : transcript;
+
+            statusText.textContent =
+                "Voice captured. Press SEND to continue.";
+
+        }
     };
 
-    recognition.onerror = () => {
-        statusText.textContent = "Voice recognition error.";
+    recognition.onerror = (event) => {
+
+        micStarting = false;
+        micState = "idle";
+
+        updateMicButton();
+
+        const errors = {
+            "not-allowed": "Microphone permission denied. Allow microphone access in browser settings.",
+            "service-not-allowed": "Voice service is blocked by the browser.",
+            "no-speech": "No speech detected. Try speaking again.",
+            "audio-capture": "Microphone not found or unavailable.",
+            "network": "Voice recognition network error. Check your internet.",
+            "aborted": "Voice input stopped."
+        };
+
+        statusText.textContent =
+            errors[event.error] || "Voice recognition error. Please try again.";
+
+        console.log("Voice recognition error:", event.error);
     };
 
     recognition.onend = () => {
-        listening = false;
-        document.getElementById("micBtn").textContent = "🎤";
+
+        micStarting = false;
+        micState = "idle";
+
+        updateMicButton();
+
+        if (statusText.textContent === "🎤 Listening... Speak now.") {
+            statusText.textContent = "Voice input ended. Try again if needed.";
+        }
     };
 
 } else {
 
-    document.getElementById("micBtn").disabled = true;
-    document.getElementById("micBtn").title =
-        "Voice input is not supported by this browser.";
+    micBtn.disabled = true;
+    micBtn.title = "Voice input is not supported by this browser.";
+    statusText.textContent =
+        "Voice input is not supported in this browser.";
 }
 
-document.getElementById("micBtn").onclick = () => {
+micBtn.onclick = () => {
 
     if (!recognition) {
-        alert("Voice input is not supported in this browser.");
+        statusText.textContent =
+            "Voice input is not supported by this browser.";
         return;
     }
 
-    if (listening) {
-        recognition.stop();
-    } else {
-        try {
-            recognition.start();
-        } catch (error) {
-            statusText.textContent = "Microphone is already active.";
+    if (micStarting || micState === "listening") {
+        stopListening();
+        statusText.textContent = "Voice input stopped.";
+        return;
+    }
+
+    if (!window.isSecureContext) {
+        statusText.textContent =
+            "Microphone needs a secure HTTPS connection.";
+        return;
+    }
+
+    try {
+
+        micStarting = true;
+        updateMicButton();
+
+        statusText.textContent = "Starting microphone...";
+
+        recognition.start();
+
+    } catch (error) {
+
+        micStarting = false;
+        micState = "idle";
+
+        updateMicButton();
+
+        console.error("Mic start error:", error);
+
+        if (error.name === "InvalidStateError") {
+            statusText.textContent =
+                "Microphone is already starting. Please wait.";
+        } else {
+            statusText.textContent =
+                "Could not start microphone. Try again.";
         }
     }
 };
@@ -932,7 +1049,8 @@ document.getElementById("micBtn").onclick = () => {
 function speakText(text) {
 
     if (!("speechSynthesis" in window)) {
-        alert("Voice output is not supported in this browser.");
+        statusText.textContent =
+            "Voice output is not supported in this browser.";
         return;
     }
 
@@ -947,6 +1065,18 @@ function speakText(text) {
     speech.rate = 1;
     speech.pitch = 1;
 
+    speech.onstart = () => {
+        statusText.textContent = "🔊 Voice Assistant speaking...";
+    };
+
+    speech.onend = () => {
+        statusText.textContent = "✨ AI Assistant Ready";
+    };
+
+    speech.onerror = () => {
+        statusText.textContent = "Voice playback error.";
+    };
+
     window.speechSynthesis.speak(speech);
 }
 
@@ -958,17 +1088,6 @@ document.getElementById("speakBtn").onclick = () => {
     }
 
     speakText(lastAIReply);
-};
-
-/* IMAGE GENERATOR */
-
-document.getElementById("imageBtn").onclick = () => {
-
-    alert(
-        "Image Generator is not connected yet. " +
-        "An image-generation API is required."
-    );
-
 };
 
 /* MOBILE SIDEBAR */
@@ -984,6 +1103,20 @@ document.getElementById("menuBtn").onclick = () => {
 };
 
 overlay.onclick = closeSidebar;
+
+/* STOP VOICE WHEN PAGE CLOSES */
+
+window.addEventListener("beforeunload", () => {
+    if (recognition) {
+        try {
+            recognition.abort();
+        } catch (error) {}
+    }
+
+    if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+    }
+});
 
 /* START WEBSITE */
 
