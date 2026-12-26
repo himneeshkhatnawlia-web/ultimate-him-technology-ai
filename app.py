@@ -2,7 +2,7 @@
 import os
 import logging
 
-from flask import Flask, request, jsonify
+from flask import Flask, request, jsonify, render_template
 from flask_cors import CORS
 from groq import Groq
 
@@ -17,15 +17,13 @@ client = Groq(api_key=api_key) if api_key else None
 
 @app.route("/", methods=["GET"])
 def home():
-    return jsonify({
-        "name": "ULTIMATE HIM TECHNOLOGY OF AI",
-        "status": "online"
-    })
+    return render_template("index.html")
 
 
 @app.route("/health", methods=["GET"])
 def health():
     return jsonify({
+        "name": "ULTIMATE HIM TECHNOLOGY OF AI",
         "status": "online",
         "ai_configured": client is not None
     })
@@ -54,27 +52,36 @@ def chat():
                     "role": "system",
                     "content": (
                         "You are ULTIMATE HIM TECHNOLOGY OF AI, "
-                        "a helpful AI assistant. "
-                        "Reply in the user's language."
+                        "a helpful, friendly and intelligent AI assistant. "
+                        "Give clear and useful answers. "
+                        "Reply in the same language as the user."
                     )
                 },
                 {
                     "role": "user",
                     "content": message
                 }
-            ]
+            ],
+            temperature=0.7,
+            max_tokens=1024
         )
 
+        reply = response.choices[0].message.content
+
         return jsonify({
-            "reply": response.choices[0].message.content
+            "reply": reply
         })
 
     except Exception:
-        app.logger.exception("Groq API request failed")
+        app.logger.exception("Groq API error")
+
         return jsonify({
-            "error": "AI service unavailable. Please try again."
+            "error": "AI service is temporarily unavailable. Please try again."
         }), 503
 
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=5000)
+    app.run(
+        host="0.0.0.0",
+        port=int(os.environ.get("PORT", 5000))
+    )
