@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -30,11 +29,23 @@
     --chat-size: 15px;
 }
 
+/* FIXED PAGE LAYOUT */
+
+html, body {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+}
+
 body {
     margin: 0;
     font-family: "Segoe UI", Arial, sans-serif;
     color: var(--text);
-    min-height: 100vh;
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
     background:
         radial-gradient(ellipse at 10% 10%, #e8ddff 0, transparent 35%),
         radial-gradient(ellipse at 90% 80%, #fce3f4 0, transparent 35%),
@@ -47,6 +58,7 @@ body {
 /* HEADER */
 
 header {
+    flex: 0 0 auto;
     padding: 22px 10px;
     text-align: center;
     font-size: 21px;
@@ -57,7 +69,7 @@ header {
     border-bottom: 1px solid var(--border);
     box-shadow: 0 5px 25px rgba(128,84,233,.13);
     position: relative;
-    z-index: 2;
+    z-index: 20;
     text-shadow: 0 0 12px rgba(151,104,255,.35);
 }
 
@@ -86,6 +98,7 @@ header span {
     flex: 1;
     min-height: 0;
     display: flex;
+    overflow: hidden;
 }
 
 /* SIDEBAR */
@@ -242,14 +255,22 @@ header span {
 #main {
     flex: 1;
     min-width: 0;
+    min-height: 0;
+    height: 100%;
     display: flex;
     flex-direction: column;
+    overflow: hidden;
 }
 
+/* ONLY CHAT AREA SCROLLS */
+
 #chat {
-    flex: 1;
+    flex: 1 1 auto;
     min-height: 0;
     overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
     padding: 20px;
 }
 
@@ -426,12 +447,15 @@ header span {
     font-size: 11px;
 }
 
-/* INPUT AREA */
+/* FIXED INPUT AREA */
 
 #bottom {
+    flex: 0 0 auto;
+    position: relative;
+    z-index: 15;
     background: linear-gradient(110deg,#ffffff,#f1eaff,#fff2fb);
     border-top: 1px solid #dfd1ff;
-    padding-bottom: 5px;
+    padding-bottom: max(5px, env(safe-area-inset-bottom));
     box-shadow: 0 -5px 20px rgba(128,84,233,.07);
 }
 
