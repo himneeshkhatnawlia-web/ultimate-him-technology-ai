@@ -14,11 +14,16 @@ CORS(app)
 
 logging.basicConfig(level=logging.INFO)
 
-api_key = os.environ.get("GROQ_API_KEY")
-client = Groq(api_key=api_key) if api_key else None
+# API KEYS
+GROQ_API_KEY = os.environ.get("GROQ_API_KEY", "").strip()
+TAVILY_API_KEY = os.environ.get("TAVILY_API_KEY", "").strip()
 
-TAVILY_API_KEY = os.environ.get("TAVILY_API_KEY")
+client = Groq(api_key=GROQ_API_KEY) if GROQ_API_KEY else None
+
 DATABASE_PATH = os.environ.get("DATABASE_PATH", "chat_history.db")
+
+app.logger.info("Groq configured: %s", bool(GROQ_API_KEY))
+app.logger.info("Tavily configured: %s", bool(TAVILY_API_KEY))
 
 
 # DATABASE CONNECTION
@@ -132,8 +137,7 @@ def search_web(query):
                 "topic": "general",
                 "max_results": 5,
                 "include_answer": False,
-                "include_raw_content": False,
-                "safe_search": True
+                "include_raw_content": False
             },
             timeout=20
         )
@@ -158,6 +162,11 @@ def search_web(query):
                     "url": url
                 })
 
+        app.logger.info(
+            "Tavily search completed. Results: %s",
+            len(useful_results)
+        )
+
         return useful_results
 
     except requests.exceptions.Timeout:
@@ -165,7 +174,7 @@ def search_web(query):
         return None
 
     except requests.exceptions.HTTPError:
-        app.logger.exception("Tavily API returned an HTTP error")
+        app.logger.exception("Tavily API HTTP error")
         return None
 
     except Exception:
@@ -185,7 +194,7 @@ def health():
     return jsonify({
         "name": "ULTIMATE HIM TECHNOLOGY OF AI",
         "status": "online",
-        "ai_configured": client is not None,
+        "ai_configured": bool(GROQ_API_KEY),
         "live_search": bool(TAVILY_API_KEY)
     })
 
