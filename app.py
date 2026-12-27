@@ -133,8 +133,7 @@ def search_web(query):
                 "max_results": 5,
                 "include_answer": False,
                 "include_raw_content": False,
-                "safe_search": True,
-                "country": "india"
+                "safe_search": True
             },
             timeout=20
         )
