@@ -7,6 +7,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ULTIMATE HIM TECHNOLOGY OF AI</title>
 
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
+
 <style>
 * { box-sizing: border-box; }
 
@@ -181,6 +184,93 @@ header span {
     border: 1px solid #38bdf8;
 }
 
+/* MARKDOWN FORMATTING */
+
+.ai .markdown-content {
+    white-space: normal;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+.ai .markdown-content h1,
+.ai .markdown-content h2,
+.ai .markdown-content h3,
+.ai .markdown-content h4 {
+    margin: 14px 0 8px;
+    color: #00f5d4;
+}
+
+.ai .markdown-content p {
+    margin: 9px 0;
+}
+
+.ai .markdown-content ul,
+.ai .markdown-content ol {
+    padding-left: 23px;
+    margin: 10px 0;
+}
+
+.ai .markdown-content li {
+    margin: 5px 0;
+}
+
+.ai .markdown-content strong {
+    color: #fff;
+}
+
+.ai .markdown-content a {
+    color: #00f5d4;
+    overflow-wrap: anywhere;
+}
+
+.ai .markdown-content table {
+    display: block;
+    overflow-x: auto;
+    border-collapse: collapse;
+    margin: 12px 0;
+    max-width: 100%;
+}
+
+.ai .markdown-content th,
+.ai .markdown-content td {
+    border: 1px solid #8b5cf6;
+    padding: 8px;
+    text-align: left;
+}
+
+.ai .markdown-content th {
+    background: #4c1d95;
+}
+
+.ai .markdown-content code {
+    background: #160b35;
+    padding: 3px 6px;
+    border-radius: 5px;
+}
+
+.ai .markdown-content pre {
+    background: #10002b;
+    padding: 12px;
+    overflow-x: auto;
+    border-radius: 10px;
+}
+
+.ai .markdown-content pre code {
+    padding: 0;
+}
+
+.ai .markdown-content blockquote {
+    border-left: 3px solid #00f5d4;
+    padding-left: 12px;
+    color: #d0bfff;
+}
+
+.ai .markdown-content hr {
+    border: 0;
+    border-top: 1px solid #8b5cf6;
+    margin: 14px 0;
+}
+
 .message-tools {
     display: flex;
     gap: 8px;
@@ -255,7 +345,7 @@ button:disabled {
     border-color: #fca5a5;
 }
 
-/* SEND BUTTON - MEDIUM SIZE */
+/* SEND BUTTON */
 
 #send {
     min-width: 78px;
@@ -366,7 +456,6 @@ button:disabled {
 @media(max-width:360px) {
     #form { gap: 5px; }
     #message { padding: 11px 9px; }
-
     #micBtn { min-width: 39px; }
 }
 </style>
@@ -527,6 +616,29 @@ function saveSessionId() {
     } catch (error) {}
 }
 
+/* MARKDOWN RENDERING */
+
+function renderAIContent(element, text) {
+
+    if (window.marked && window.DOMPurify) {
+
+        const html = marked.parse(text, {
+            gfm: true,
+            breaks: true
+        });
+
+        element.className = "markdown-content";
+
+        element.innerHTML = DOMPurify.sanitize(html);
+
+    } else {
+
+        element.className = "";
+        element.textContent = text;
+
+    }
+}
+
 /* WELCOME SCREEN */
 
 function showWelcome() {
@@ -558,7 +670,12 @@ function addMessage(text, type) {
     div.className = "message " + type;
 
     const content = document.createElement("div");
-    content.textContent = text;
+
+    if (type === "ai") {
+        renderAIContent(content, text);
+    } else {
+        content.textContent = text;
+    }
 
     div.appendChild(content);
 
@@ -573,7 +690,7 @@ function addMessage(text, type) {
 
         copyBtn.onclick = async () => {
             try {
-                await navigator.clipboard.writeText(content.textContent);
+                await navigator.clipboard.writeText(text);
                 statusText.textContent = "Copied successfully!";
             } catch (error) {
                 statusText.textContent = "Copy unavailable in this browser.";
@@ -584,7 +701,7 @@ function addMessage(text, type) {
         voiceBtn.type = "button";
         voiceBtn.textContent = "🔊 Listen";
 
-        voiceBtn.onclick = () => speakText(content.textContent);
+        voiceBtn.onclick = () => speakText(text);
 
         tools.append(copyBtn, voiceBtn);
         div.appendChild(tools);
@@ -853,9 +970,11 @@ form.addEventListener("submit", async (event) => {
             throw new Error(data.error || "Server error");
         }
 
-        loading.textContent = data.reply || "No response received.";
+        const reply = data.reply || "No response received.";
 
-        lastAIReply = loading.textContent;
+        renderAIContent(loading, reply);
+
+        lastAIReply = reply;
 
         statusText.textContent = "✨ AI Assistant Ready";
 
@@ -865,6 +984,7 @@ form.addEventListener("submit", async (event) => {
 
         console.error(error);
 
+        loading.className = "";
         loading.textContent =
             "AI connection failed: " + error.message;
 
@@ -880,7 +1000,7 @@ form.addEventListener("submit", async (event) => {
     }
 });
 
-/* VOICE INPUT - IMPROVED MIC HANDLING */
+/* VOICE INPUT */
 
 const SpeechRecognition =
     window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -925,7 +1045,7 @@ if (SpeechRecognition) {
 
     recognition = new SpeechRecognition();
 
-    recognition.lang = "hi-IN";
+    recognition.lang = "en-IN";
     recognition.continuous = false;
     recognition.interimResults = false;
     recognition.maxAlternatives = 1;
@@ -1060,11 +1180,16 @@ function speakText(text) {
 
     window.speechSynthesis.cancel();
 
-    const speech = new SpeechSynthesisUtterance(text);
+    const speechText = String(text)
+        .replace(/```[\s\S]*?```/g, "Code block")
+        .replace(/[#*_`~]/g, " ")
+        .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1");
+
+    const speech = new SpeechSynthesisUtterance(speechText);
 
     speech.lang = /[\u0900-\u097F]/.test(text)
         ? "hi-IN"
-        : "en-US";
+        : "en-IN";
 
     speech.rate = 1;
     speech.pitch = 1;
