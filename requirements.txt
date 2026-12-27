@@ -2,5 +2,5 @@
 Flask
 flask-cors
 groq
-ddgs
+requests
 gunicorn
