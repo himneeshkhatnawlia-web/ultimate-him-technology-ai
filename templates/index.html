@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -27,6 +28,7 @@
 --glow:rgba(0,217,255,.45);
 --chat-size:15px;
 --panel-blur:15px;
+--header-height:88px;
 }
 
 body.ocean-light{
@@ -58,8 +60,8 @@ height:100vh;
 height:100dvh;
 overflow:hidden;
 background:
-radial-gradient(ellipse at 15% 15%,rgba(0,174,255,.24),transparent 38%),
-radial-gradient(ellipse at 90% 85%,rgba(0,224,255,.20),transparent 38%),
+radial-gradient(ellipse at 15% 15%,rgba(0,174,255,.18),transparent 38%),
+radial-gradient(ellipse at 90% 85%,rgba(0,224,255,.14),transparent 38%),
 linear-gradient(135deg,#041326,#092b4b,#061a32);
 display:flex;
 flex-direction:column;
@@ -68,44 +70,42 @@ position:relative;
 isolation:isolate;
 }
 
-/* VISIBLE ANIMATED OCEAN WAVES */
+/* SMALL OCEAN WAVES */
 
-body::before,
+body::before{
+content:"";
+position:fixed;
+inset:0;
+pointer-events:none;
+z-index:0;
+opacity:.9;
+background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 190' preserveAspectRatio='none'%3E%3Cpath d='M0 38 C150 5 260 75 410 43 S670 8 820 43 S1060 76 1200 35 L1200 85 C1050 120 950 63 800 91 S540 125 390 91 S140 65 0 95Z' fill='%233c91c5' fill-opacity='.16'/%3E%3Cpath d='M0 100 C150 65 260 135 410 103 S670 68 820 103 S1060 136 1200 95 L1200 145 C1050 180 950 123 800 151 S540 185 390 151 S140 125 0 155Z' fill='%2355b5e6' fill-opacity='.10'/%3E%3Cpath d='M0 12 C170 -12 260 42 420 19 S680 -4 830 22 S1050 48 1200 10' fill='none' stroke='%2375dfff' stroke-opacity='.12' stroke-width='2'/%3E%3C/svg%3E");
+background-size:100% 190px;
+background-repeat:repeat-y;
+animation:smallWaveMotion 18s ease-in-out infinite alternate;
+}
+
 body::after{
 content:"";
 position:fixed;
+inset:0;
 pointer-events:none;
 z-index:0;
-left:-15%;
-width:130%;
-height:48%;
-bottom:-5%;
-border-radius:48% 52% 0 0;
-border-top:3px solid rgba(0,220,255,.35);
-background:
-linear-gradient(180deg,rgba(0,174,255,.13),rgba(0,70,150,.04) 55%,transparent);
-box-shadow:
-0 -10px 35px rgba(0,174,255,.17),
-inset 0 15px 40px rgba(0,217,255,.08);
-transform:rotate(-5deg);
-animation:oceanWave 9s ease-in-out infinite alternate;
+opacity:.55;
+background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 190' preserveAspectRatio='none'%3E%3Cpath d='M0 65 C170 35 260 95 430 67 S690 35 850 65 S1080 100 1200 62' fill='none' stroke='%2300d9ff' stroke-opacity='.20' stroke-width='2'/%3E%3Cpath d='M0 155 C170 125 260 185 430 157 S690 125 850 155 S1080 190 1200 152' fill='none' stroke='%2300aaff' stroke-opacity='.18' stroke-width='2'/%3E%3C/svg%3E");
+background-size:100% 190px;
+background-repeat:repeat-y;
+animation:smallWaveMotion2 24s ease-in-out infinite alternate;
 }
 
-body::after{
-left:-20%;
-width:145%;
-height:42%;
-bottom:-9%;
-border-top:3px solid rgba(0,130,255,.38);
-background:linear-gradient(180deg,rgba(0,130,255,.12),transparent 75%);
-animation-duration:14s;
-animation-direction:alternate-reverse;
+@keyframes smallWaveMotion{
+0%{background-position:0 0}
+100%{background-position:0 18px}
 }
 
-@keyframes oceanWave{
-0%{transform:translate3d(-2%,0,0) rotate(-5deg)}
-50%{transform:translate3d(2%,-24px,0) rotate(1deg)}
-100%{transform:translate3d(-1%,-42px,0) rotate(5deg)}
+@keyframes smallWaveMotion2{
+0%{background-position:0 10px}
+100%{background-position:0 -14px}
 }
 
 body.ocean-light{
@@ -115,10 +115,12 @@ radial-gradient(ellipse at 90% 85%,#a8e5ff,transparent 40%),
 linear-gradient(135deg,#dff8ff,#c8edff,#eafaff);
 }
 
-body.ocean-light::before,
+body.ocean-light::before{
+opacity:.75;
+}
+
 body.ocean-light::after{
-border-top-color:rgba(0,145,210,.30);
-background:linear-gradient(180deg,rgba(0,160,220,.13),transparent);
+opacity:.8;
 }
 
 body.no-animations *,
@@ -142,7 +144,7 @@ background:linear-gradient(100deg,rgba(4,22,42,.98),rgba(7,49,79,.98),rgba(5,29,
 border-bottom:1px solid var(--border);
 box-shadow:0 5px 28px rgba(0,180,255,.13);
 position:relative;
-z-index:20;
+z-index:1200;
 text-shadow:0 0 8px var(--glow),0 0 20px var(--glow);
 }
 
@@ -168,6 +170,7 @@ left:12px;
 top:18px;
 padding:9px 12px;
 border-radius:12px;
+z-index:1201;
 }
 
 /* LAYOUT */
@@ -301,6 +304,65 @@ font-size:12px;
 border:0;
 border-top:1px solid var(--border);
 margin:14px 0;
+}
+
+/* ABOUT */
+
+#aboutBtn{
+width:100%;
+padding:11px;
+border-radius:10px;
+text-align:left;
+background:linear-gradient(110deg,#10415f,#126184);
+color:#baf5ff;
+border:1px solid var(--border);
+font-size:13px;
+}
+
+#aboutPanel{
+display:none;
+margin-top:10px;
+padding:13px;
+border-radius:12px;
+border:1px solid var(--border);
+background:rgba(0,150,210,.09);
+}
+
+#aboutPanel.show{display:block}
+
+.about-name{
+font-size:16px;
+font-weight:900;
+line-height:1.5;
+color:var(--accent);
+text-shadow:0 0 10px var(--glow);
+margin-bottom:12px;
+}
+
+.about-detail{
+font-size:12px;
+line-height:1.8;
+color:var(--text);
+overflow-wrap:anywhere;
+}
+
+.about-detail strong{
+color:var(--accent);
+}
+
+.about-info-title{
+font-size:13px;
+font-weight:900;
+letter-spacing:.8px;
+color:var(--accent);
+margin:15px 0 7px;
+}
+
+.about-info{
+font-size:12px;
+line-height:1.8;
+color:var(--muted);
+overflow-wrap:anywhere;
 }
 
 .history-heading{
@@ -756,22 +818,22 @@ padding:22px 15px;
 margin-top:35px;
 }
 
-/* MOBILE SIDEBAR OVERLAY FIX */
+/* MOBILE SIDEBAR: HEADER STAYS ABOVE */
 
 @media(max-width:700px){
 
 #sidebar{
-position:fixed;
-top:0;
-bottom:0;
+position:fixed !important;
+top:var(--header-height) !important;
 left:0;
+bottom:0;
 width:min(82vw,320px);
 min-width:0;
-height:100vh;
-height:100dvh;
+height:auto;
+max-height:none;
 transform:translateX(-105%);
 transition:transform .28s ease;
-z-index:1001;
+z-index:1100 !important;
 box-shadow:12px 0 35px rgba(0,0,0,.38);
 overflow-y:auto;
 overscroll-behavior:contain;
@@ -781,27 +843,40 @@ overscroll-behavior:contain;
 transform:translateX(0);
 }
 
+/* BLUR AREA BELOW HEADER ONLY */
+
+#overlay{
+display:none;
+}
+
 #overlay.show{
 display:block;
 position:fixed;
-inset:0;
-background:rgba(0,15,35,.68);
-backdrop-filter:blur(4px);
--webkit-backdrop-filter:blur(4px);
-z-index:1000;
-}
-
-#menuBtn{
-display:block;
-z-index:21;
+top:var(--header-height);
+left:0;
+right:0;
+bottom:0;
+background:rgba(0,15,35,.45);
+backdrop-filter:blur(7px);
+-webkit-backdrop-filter:blur(7px);
+z-index:1099 !important;
 }
 
 header{
+position:relative;
+z-index:1200 !important;
+flex-shrink:0;
 font-size:16px;
 padding:22px 8px 22px 48px;
 }
 
 header span{font-size:10px}
+
+#menuBtn{
+display:block;
+position:absolute;
+z-index:1201 !important;
+}
 
 #chat{padding:13px}
 
@@ -933,6 +1008,43 @@ ULTIMATE HIM TECHNOLOGY OF AI
 <hr class="settings-divider">
 
 <div class="setting-row">
+<button type="button" id="aboutBtn">ℹ About Website</button>
+
+<div id="aboutPanel">
+
+<div class="about-name">ULTIMATE HIM TECHNOLOGY OF AI</div>
+
+<div class="about-detail">
+<strong>Developer:</strong> HIMNEESH<br>
+<strong>Version:</strong> 1.0.0<br>
+<strong>Website Name:</strong> ULTIMATE HIM TECHNOLOGY OF AI<br>
+<strong>Tagline:</strong> YOUR OWN AI ASSISTANT
+</div>
+
+<div class="about-info-title">WEBSITE INFORMATION</div>
+
+<div class="about-info">
+ULTIMATE HIM TECHNOLOGY OF AI is a personal AI assistant website designed to provide an interactive AI chat experience.
+
+Users can ask questions, receive AI-generated responses, create new conversations and access their previous chat history.
+
+The website includes voice input, voice assistant output, message copying and chat management features.
+
+Users can customize the website appearance through settings, including dark and light themes, glowing text, accent colours, chat text size, ocean animations and compact mode.
+
+The website uses a connected AI service to generate responses. Chat history and other features are handled through the website's backend.
+
+This project is developed by HIMNEESH.
+
+Thank you for using ULTIMATE HIM TECHNOLOGY OF AI.
+</div>
+
+</div>
+</div>
+
+<hr class="settings-divider">
+
+<div class="setting-row">
 <button type="button" id="resetSettings">↺ Reset All Settings</button>
 </div>
 
@@ -994,6 +1106,7 @@ const statusText=document.getElementById("status");
 const sidebar=document.getElementById("sidebar");
 const overlay=document.getElementById("overlay");
 const menuBtn=document.getElementById("menuBtn");
+const pageHeader=document.querySelector("header");
 
 let isLoading=false;
 let lastAIReply="";
@@ -1031,6 +1144,21 @@ function saveSessionId(){
 try{localStorage.setItem("ultimate_him_session",sessionId)}catch(error){}
 }
 
+/* DYNAMIC HEADER HEIGHT */
+
+function updateHeaderHeight(){
+const height=pageHeader.getBoundingClientRect().height;
+document.documentElement.style.setProperty("--header-height",height+"px");
+}
+
+updateHeaderHeight();
+
+window.addEventListener("resize",updateHeaderHeight);
+
+if(window.ResizeObserver){
+new ResizeObserver(updateHeaderHeight).observe(pageHeader);
+}
+
 /* SETTINGS */
 
 const settingsBtn=document.getElementById("settingsBtn");
@@ -1042,6 +1170,15 @@ const glowIntensity=document.getElementById("glowIntensity");
 const accentSelect=document.getElementById("accentSelect");
 const animationToggle=document.getElementById("animationToggle");
 const compactToggle=document.getElementById("compactToggle");
+
+const aboutBtn=document.getElementById("aboutBtn");
+const aboutPanel=document.getElementById("aboutPanel");
+
+aboutBtn.onclick=()=>{
+aboutPanel.classList.toggle("show");
+aboutBtn.textContent=aboutPanel.classList.contains("show")
+?"ℹ Hide About":"ℹ About Website";
+};
 
 const accentColors={
 cyan:["#00d9ff","#168bff","rgba(0,217,255,.45)"],
@@ -1117,6 +1254,8 @@ compactToggle
 ].forEach(control=>{
 control.addEventListener("change",applySettings);
 });
+
+/* RESET SETTINGS */
 
 document.getElementById("resetSettings").onclick=()=>{
 themeSelect.value="dark";
@@ -1654,20 +1793,19 @@ return;
 speakText(lastAIReply);
 };
 
-/* MOBILE SIDEBAR - FIXED OVERLAY */
+/* MOBILE SIDEBAR */
 
 function openSidebar(){
+updateHeaderHeight();
 sidebar.classList.add("open");
 overlay.classList.add("show");
 menuBtn.setAttribute("aria-expanded","true");
-document.body.style.overflow="hidden";
 }
 
 function closeSidebar(){
 sidebar.classList.remove("open");
 overlay.classList.remove("show");
 menuBtn.setAttribute("aria-expanded","false");
-document.body.style.overflow="";
 }
 
 menuBtn.onclick=()=>{
@@ -1679,8 +1817,6 @@ openSidebar();
 };
 
 overlay.onclick=closeSidebar;
-
-/* ESCAPE KEY CLOSES MENU */
 
 document.addEventListener("keydown",event=>{
 if(event.key==="Escape"){
