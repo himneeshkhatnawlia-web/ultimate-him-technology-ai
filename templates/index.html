@@ -82,7 +82,7 @@ opacity:.9;
 background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 190' preserveAspectRatio='none'%3E%3Cpath d='M0 38 C150 5 260 75 410 43 S670 8 820 43 S1060 76 1200 35 L1200 85 C1050 120 950 63 800 91 S540 125 390 91 S140 65 0 95Z' fill='%233c91c5' fill-opacity='.16'/%3E%3Cpath d='M0 100 C150 65 260 135 410 103 S670 68 820 103 S1060 136 1200 95 L1200 145 C1050 180 950 123 800 151 S540 185 390 151 S140 125 0 155Z' fill='%2355b5e6' fill-opacity='.10'/%3E%3Cpath d='M0 12 C170 -12 260 42 420 19 S680 -4 830 22 S1050 48 1200 10' fill='none' stroke='%2375dfff' stroke-opacity='.12' stroke-width='2'/%3E%3C/svg%3E");
 background-size:100% 190px;
 background-repeat:repeat-y;
-animation:smallWaveMotion 18s ease-in-out infinite alternate;
+animation:smallWaveMotion 10s ease-in-out infinite alternate;
 }
 
 body::after{
@@ -95,7 +95,7 @@ opacity:.55;
 background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 190' preserveAspectRatio='none'%3E%3Cpath d='M0 65 C170 35 260 95 430 67 S690 35 850 65 S1080 100 1200 62' fill='none' stroke='%2300d9ff' stroke-opacity='.20' stroke-width='2'/%3E%3Cpath d='M0 155 C170 125 260 185 430 157 S690 125 850 155 S1080 190 1200 152' fill='none' stroke='%2300aaff' stroke-opacity='.18' stroke-width='2'/%3E%3C/svg%3E");
 background-size:100% 190px;
 background-repeat:repeat-y;
-animation:smallWaveMotion2 24s ease-in-out infinite alternate;
+animation:smallWaveMotion2 14s ease-in-out infinite alternate;
 }
 
 @keyframes smallWaveMotion{
@@ -115,13 +115,8 @@ radial-gradient(ellipse at 90% 85%,#a8e5ff,transparent 40%),
 linear-gradient(135deg,#dff8ff,#c8edff,#eafaff);
 }
 
-body.ocean-light::before{
-opacity:.75;
-}
-
-body.ocean-light::after{
-opacity:.8;
-}
+body.ocean-light::before{opacity:.75}
+body.ocean-light::after{opacity:.8}
 
 body.no-animations *,
 body.no-animations::before,
@@ -346,9 +341,7 @@ color:var(--text);
 overflow-wrap:anywhere;
 }
 
-.about-detail strong{
-color:var(--accent);
-}
+.about-detail strong{color:var(--accent)}
 
 .about-info-title{
 font-size:13px;
@@ -839,15 +832,9 @@ overflow-y:auto;
 overscroll-behavior:contain;
 }
 
-#sidebar.open{
-transform:translateX(0);
-}
+#sidebar.open{transform:translateX(0)}
 
-/* BLUR AREA BELOW HEADER ONLY */
-
-#overlay{
-display:none;
-}
+#overlay{display:none}
 
 #overlay.show{
 display:block;
@@ -1152,7 +1139,6 @@ document.documentElement.style.setProperty("--header-height",height+"px");
 }
 
 updateHeaderHeight();
-
 window.addEventListener("resize",updateHeaderHeight);
 
 if(window.ResizeObserver){
