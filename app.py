@@ -5,7 +5,7 @@ import sqlite3
 import requests
 from datetime import date
 
-from flask import Flask, request, jsonify, render_template
+from flask import Flask, request, jsonify, render_template, Response
 from flask_cors import CORS
 from groq import Groq
 
@@ -180,6 +180,20 @@ def search_web(query):
     except Exception:
         app.logger.exception("Tavily search failed")
         return None
+
+
+# ROBOTS.TXT - ALLOW SEARCH ENGINE CRAWLING
+@app.route("/robots.txt", methods=["GET"])
+def robots_txt():
+    robots_content = """User-agent: *
+Allow: /
+
+Sitemap: https://ultimate-him-technology-ai.onrender.com/sitemap.xml
+"""
+    return Response(
+        robots_content,
+        mimetype="text/plain"
+    )
 
 
 # HOME PAGE
